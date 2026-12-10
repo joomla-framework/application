@@ -649,4 +649,54 @@ class WebClientTest extends TestCase
         // Test the assertions.
         $this->assertEquals($client->robot, $expected, 'Robot detection failed');
     }
+
+    /**
+     * Tests that robot detection is delegated to jaybizzle/crawler-detect when it is installed.
+     *
+     * The built-in pattern gets all three wrong: "CUBOT" contains "bot", the other two contain none of its words.
+     *
+     * @param  string   $userAgent  The user agent
+     * @param  boolean  $expected   The expected result
+     *
+     * @return  void
+     */
+    #[DataProvider('crawlerDetectData')]
+    public function testDetectRobotUsesCrawlerDetect(string $userAgent, bool $expected): void
+    {
+        if (!class_exists(\Jaybizzle\CrawlerDetect\CrawlerDetect::class)) {
+            $this->markTestSkipped('jaybizzle/crawler-detect is not installed.');
+        }
+
+        $this->assertSame($expected, (new WebClient($userAgent))->robot);
+    }
+
+    /**
+     * Provides user agents that jaybizzle/crawler-detect and the built-in pattern classify differently.
+     *
+     * @return  array
+     */
+    public static function crawlerDetectData(): array
+    {
+        return [
+            'phone with "bot" in its name' => [
+                'Mozilla/5.0 (Linux; Android 9; CUBOT X19) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0 Mobile Safari/537.36',
+                false,
+            ],
+            'HTTP library' => ['python-requests/2.31.0', true],
+            'headless browser' => [
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0 Safari/537.36',
+                true,
+            ],
+        ];
+    }
+
+    /**
+     * Tests that an empty user agent is not reported as a robot.
+     *
+     * @return  void
+     */
+    public function testDetectRobotWithEmptyUserAgent(): void
+    {
+        $this->assertFalse((new WebClient(''))->robot);
+    }
 }

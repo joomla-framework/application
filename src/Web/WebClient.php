@@ -244,6 +244,8 @@ class WebClient
 
             case 'robot':
                 if (empty($this->detection['robot'])) {
+                    // The method stays the single place for robot detection until it is removed in 6.0.
+                    // @phpstan-ignore method.deprecated
                     $this->detectRobot($this->userAgent);
                 }
 
@@ -557,17 +559,37 @@ class WebClient
     /**
      * Determines if the browser is a robot or not.
      *
+     * If jaybizzle/crawler-detect is installed, the detection is delegated to it. Otherwise the built-in
+     * pattern is used, which is deprecated.
+     *
      * @param   string  $userAgent  The user-agent string to parse.
      *
      * @return  void
      *
      * @since   1.0.0
+     *
+     * @deprecated  4.2 will be removed in 6.0
+     *              Use jaybizzle/crawler-detect instead: (new CrawlerDetect())->isCrawler($userAgent)
      */
     protected function detectRobot($userAgent)
     {
         $this->detection['robot'] = true;
 
         if (empty($userAgent)) {
+            return;
+        }
+
+        trigger_deprecation(
+            'joomla/application',
+            '4.2',
+            'The built-in robot detection of %s is deprecated and will be removed in 6.0.'
+            . ' Install jaybizzle/crawler-detect, which is used instead when it is available.',
+            self::class
+        );
+
+        if (\class_exists(\Jaybizzle\CrawlerDetect\CrawlerDetect::class)) {
+            $this->robot = (new \Jaybizzle\CrawlerDetect\CrawlerDetect())->isCrawler($userAgent);
+
             return;
         }
 
