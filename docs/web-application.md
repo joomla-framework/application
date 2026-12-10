@@ -213,6 +213,22 @@ $app->client->robot;           // bool
 
 Detection is user-agent pattern matching. Treat the result as a hint, never as a security control.
 
+### Robot detection
+
+`$app->client->robot` uses [jaybizzle/crawler-detect](https://github.com/JayBizzle/Crawler-Detect) when that
+package is installed:
+
+```bash
+composer require jaybizzle/crawler-detect
+```
+
+Without it, `WebClient` falls back to its built-in pattern (`http|bot|robot|spider|crawler|curl`). That fallback
+is deprecated since 4.2 and triggers a deprecation notice; it will be removed in 6.0 together with
+`WebClient::detectRobot()`. The two do not classify every user agent the same way: the library matches a
+maintained list of crawlers and also recognises clients such as `python-requests` or headless Chrome, while the
+built-in pattern flags every user agent that contains one of those words, for example a `CUBOT` phone or any
+agent with a URL in it.
+
 ## Putting it together
 
 ```php

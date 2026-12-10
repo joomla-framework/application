@@ -45,6 +45,7 @@
     },
     "require-dev": {
         "ext-json": "*",
+        "jaybizzle/crawler-detect": "^1.3",
         "joomla/controller": "^4.0",
         "joomla/di": "^4.0",
         "joomla/input": "^4.0",
@@ -60,6 +61,7 @@
     },
     "suggest": {
         "ext-json": "To use JSON format, ext-json is required",
+        "jaybizzle/crawler-detect": "^1.3 To detect robots in WebClient with a maintained list of crawlers instead of the deprecated built-in pattern",
         "joomla/controller": "^4.0 To support resolving ControllerInterface objects in ControllerResolverInterface, install joomla/controller",
         "joomla/input": "^4.0 To use WebApplicationInterface, install joomla/input",
         "joomla/router": "^4.0 To use WebApplication or ControllerResolverInterface implementations, install joomla/router",
