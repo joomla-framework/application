@@ -58,7 +58,7 @@ Implements `WebApplicationInterface`.
 | `__construct(?Input, ?Registry, ?WebClient, ?ResponseInterface)` | public | All arguments optional; calls `loadSystemUris()` |
 | `execute()` | public | Full lifecycle including `compress()` and `respond()` |
 | `getInput()` | public | The `Input` object |
-| `redirect($url, $status = 303)` | public | Sends a redirect and calls `close()` |
+| `redirect($url, $status = 303)` | public | Sends a redirect and calls `close()`. A URL without a scheme is resolved against the current request; an empty URL redirects to the folder of the current request |
 | `allowCache($allow = null)` | public | Getter with `null`, setter otherwise; returns the resulting state |
 | `setHeader($name, $value, $replace = false)` | public | Fluent |
 | `getHeaders()` | public | List of `['name' => …, 'value' => …]` |

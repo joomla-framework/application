@@ -22,6 +22,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestDox;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -883,6 +884,51 @@ class AbstractWebApplicationTest extends TestCase
 
         $this->assertSame(
             'Location: ' . $expected,
+            self::$headers[1][0]
+        );
+    }
+
+    /**
+     * @param  string|null  $url  The URL to redirect to
+     */
+    #[BackupGlobals(true)]
+    #[TestWith([''], 'empty string')]
+    #[TestWith([null], 'null')]
+    #[TestWith(["\r\nX-Injected: 1"], 'only a line break and a header')]
+    #[TestDox('Tests that an empty URL redirects to the folder of the current request without a PHP notice.')]
+    public function testRedirectWithEmptyUrl(?string $url)
+    {
+        $_SERVER['HTTP_HOST']   = self::TEST_HTTP_HOST;
+        $_SERVER['REQUEST_URI'] = '/folder/index.php?foo=bar';
+        $_SERVER['SCRIPT_NAME'] = '/folder/index.php';
+
+        $object = $this->getMockBuilder(AbstractWebApplication::class)
+            ->setConstructorArgs([new Input([]), new Registry(), new WebClient()])
+            ->onlyMethods(['checkHeadersSent', 'close', 'header', 'doExecute'])
+            ->getMock();
+
+        $object->expects($this->once())
+            ->method('close');
+        $object->method('checkHeadersSent')
+            ->willReturn(false);
+        $object->method('header')
+            ->willReturnCallback([$this, 'mockHeader']);
+
+        // Turn every PHP warning, notice and deprecation into a failure of this test
+        \set_error_handler(
+            static function (int $code, string $message): bool {
+                throw new \ErrorException($message, $code);
+            }
+        );
+
+        try {
+            $object->redirect($url);
+        } finally {
+            \restore_error_handler();
+        }
+
+        $this->assertSame(
+            'Location: http://' . self::TEST_HTTP_HOST . '/folder/',
             self::$headers[1][0]
         );
     }
