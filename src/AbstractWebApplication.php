@@ -380,7 +380,8 @@ abstract class AbstractWebApplication extends AbstractApplication implements Web
      * Other" code in the header pointing to the new location. If the headers have already been sent this will be
      * accomplished using a JavaScript statement.
      *
-     * @param  string   $url     The URL to redirect to. Can only be http/https URL
+     * @param  string   $url     The URL to redirect to. Can only be http/https URL. An empty URL redirects to the
+     *                           folder of the current request.
      * @param  integer  $status  The HTTP status code to be provided. 303 is assumed by default.
      *
      * @return  void
@@ -391,12 +392,12 @@ abstract class AbstractWebApplication extends AbstractApplication implements Web
     public function redirect($url, $status = 303)
     {
         // Check for relative internal links.
-        if (\preg_match('#^index\.php#', $url)) {
+        if (\preg_match('#^index\.php#', (string) $url)) {
             $url = $this->get('uri.base.full') . $url;
         }
 
         // Perform a basic sanity check to make sure we don't have any CRLF garbage.
-        $url = \preg_split("/[\r\n]/", $url);
+        $url = \preg_split("/[\r\n]/", (string) $url);
         $url = $url[0];
 
         /*
@@ -411,8 +412,8 @@ abstract class AbstractWebApplication extends AbstractApplication implements Web
             // Get a base URL to prepend from the requested URI.
             $prefix = $uri->toString(['scheme', 'user', 'pass', 'host', 'port']);
 
-            // We just need the prefix since we have a path relative to the root.
-            if ($url[0] == '/') {
+            // We just need the prefix since we have a path relative to the root. An empty URL is relative as well.
+            if (\str_starts_with($url, '/')) {
                 $url = $prefix . $url;
             } else {
                 // It's relative to where we are now, so lets add that.
